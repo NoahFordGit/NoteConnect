@@ -4,7 +4,13 @@
     ViewData["Title"] = "Edit Notebook";
 }
 
-<h1 class="display-5 text-center p-3"><strong>Edit Notebook</strong></h1>
+<div class="text-center row">
+    <h1 class="display-5">
+        <strong>Edit Notebook</strong>
+    </h1>
+
+    <p class="fs-5 text-muted">Created @TimeZoneInfo.ConvertTimeFromUtc(Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt") (EST/EDT)</p>
+</div>
 
 <form class="align-middle ms-4 me-4" asp-action="Edit" asp-route-id="@Model.NotebookId" method="post">
     <partial name="_NotebookForm" model="Model" />

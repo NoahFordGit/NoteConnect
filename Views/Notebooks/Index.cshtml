@@ -27,7 +27,7 @@
                         <th scope="col">Name</th>
                         <th scope="col">Description</th>
                         <th scope="col">Notes</th>
-                        <th scope="col">Created (UTC)</th>
+                        <th scope="col">Created (EST/EDT)</th>
                         <th scope="col"></th>
                     </tr>
                 </thead>
@@ -38,7 +38,7 @@
                             <td><a class="N-a2" asp-action="Details" asp-route-id="@notebook.NotebookId">@notebook.NotebookName</a></td>
                             <td>@notebook.Description</td>
                             <td>@notebook.Notes.Count</td>
-                            <td>@notebook.DateGiven.ToString("MMM d, yyyy HH:mm")</td>
+                            <td>@TimeZoneInfo.ConvertTimeFromUtc(notebook.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt")</td>
                             <td class="text-end">
                                 <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@notebook.NotebookId" aria-label="Edit @notebook.NotebookName">Edit <i class="bi bi-pencil-fill"></i></a>
                                 
