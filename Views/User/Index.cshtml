@@ -16,7 +16,7 @@
             <tr><th>Email</th><td>@Model.Email</td></tr>
             <tr><th>First Name</th><td>@Model.FirstName</td></tr>
             <tr><th>Last Name</th><td>@Model.LastName</td></tr>
-            <tr><th>Date Created</th><td>@Model.DateGiven.ToString("MMM d, yyyy")</td></tr>
+            <tr><th>Date Created</th><td>@TimeZoneInfo.ConvertTimeFromUtc(Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt") (EST/EDT)</td></tr>
         </table>
     </div>
     <div class="align-middle ms-4 me-4">
