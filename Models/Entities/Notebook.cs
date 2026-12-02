@@ -19,4 +19,6 @@ public class Notebook
     public string UserId { get; set; } = string.Empty;
 
     public ICollection<Note> Notes { get; set; } = new List<Note>();
+
+    public ICollection<NotebookCollaborator> Collaborators { get; set; } = new List<NotebookCollaborator>();
 }

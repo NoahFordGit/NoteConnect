@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NoteConnect.Data;
 using NoteConnect.Models.Entities;
@@ -6,21 +7,28 @@ namespace NoteConnect.Services;
 
 public class NotebookRepository(ApplicationDbContext context) : INotebookRepository
 {
+    private static Expression<Func<Notebook, bool>> CanAccess(string userId) => n =>
+        n.UserId == userId || n.Collaborators.Any(c => c.UserId == userId);
+
     public Task<List<Notebook>> GetAllAsync(string userId) => context.Notebooks
         .AsNoTracking()
-        .Include(n => n.Notes.Where(note => note.UserId == userId))
-        .Where(n => n.UserId == userId)
+        .Include(n => n.Notes)
+        .Where(CanAccess(userId))
         .OrderByDescending(n => n.DateCreated)
         .ThenByDescending(n => n.NotebookId)
         .ToListAsync();
 
     public Task<Notebook?> GetByIdAsync(int notebookId, string userId) => context.Notebooks
         .AsNoTracking()
-        .Include(n => n.Notes.Where(note => note.UserId == userId))
-        .SingleOrDefaultAsync(n => n.NotebookId == notebookId && n.UserId == userId);
+        .Include(n => n.Notes)
+        .Include(n => n.Collaborators)
+        .ThenInclude(c => c.User)
+        .Where(CanAccess(userId))
+        .SingleOrDefaultAsync(n => n.NotebookId == notebookId);
 
     public Task<bool> ExistsAsync(int notebookId, string userId) => context.Notebooks
-        .AnyAsync(n => n.NotebookId == notebookId && n.UserId == userId);
+        .Where(CanAccess(userId))
+        .AnyAsync(n => n.NotebookId == notebookId);
 
     public async Task CreateAsync(Notebook notebook, string userId)
     {
@@ -37,7 +45,8 @@ public class NotebookRepository(ApplicationDbContext context) : INotebookReposit
     public async Task<bool> UpdateAsync(int notebookId, Notebook input, string userId)
     {
         var notebook = await context.Notebooks
-            .SingleOrDefaultAsync(n => n.NotebookId == notebookId && n.UserId == userId);
+            .Where(CanAccess(userId))
+            .SingleOrDefaultAsync(n => n.NotebookId == notebookId);
 
         if (notebook is null)
             return false;

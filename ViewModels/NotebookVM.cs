@@ -25,5 +25,10 @@ namespace NoteConnect.ViewModels
          // Does not need an error message (db given or set value)
         public List<NoteViewModel> Notes { get; set; } = new();
 
+        // True when the signed-in user is a collaborator instead of the owner
+        public bool IsShared {get; set;}
+
+        public List<CollaboratorViewModel> Collaborators {get; set;} = new();
+
     } // End class
 } // End namespace

@@ -19,6 +19,10 @@
         <span>Unfiled</span>
     }
     &middot; Created @TimeZoneInfo.ConvertTimeFromUtc(Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt") (EST/EDT)
+    @if (Model.IsShared)
+    {
+        <span class="badge text-bg-secondary">Shared with you</span>
+    }
 </p>
 
 <div class="ms-4 me-4 border rounded mb-3">
@@ -29,10 +33,15 @@
 
 <div class="ms-4">
     <a asp-action="Edit" asp-route-id="@Model.NoteId" class="btn btn-primary">Edit <i class="bi bi-pencil-fill"></i></a>
-    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal"> Delete <i class="bi bi-trash"></i>
-    </button>
+    @if (!Model.IsShared)
+    {
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal"> Delete <i class="bi bi-trash"></i>
+        </button>
+    }
     <a asp-action="Index" class="btn btn-secondary">Back to Notes</a>
 </div>
+
+<partial name="_Collaborators" model="@(new CollaboratorsViewModel { ItemId = Model.NoteId, ItemType = "Note", IsOwner = !Model.IsShared, Collaborators = Model.Collaborators })" />
 
 @section Modals {
     <div class="modal fade" id="deleteNoteModal" tabindex="-1"

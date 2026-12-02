@@ -1,5 +1,7 @@
+@using System.Security.Claims
 @model IEnumerable<Note>
 @{
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     ViewData["Title"] = "My notes";
 }
 
@@ -33,7 +35,7 @@
                     @foreach (var note in Model)
                     {
                         <tr>
-                            <td><a class="N-a1" asp-action="Details" asp-route-id="@note.NoteId">@note.NoteTitle</a></td>
+                            <td><a class="N-a1" asp-action="Details" asp-route-id="@note.NoteId">@note.NoteTitle</a> @if (note.UserId != currentUserId) { <span class="badge text-bg-secondary">Shared with you</span> }</td>
                             <td>
                                 @if (note.Notebook is not null)
                                 {
@@ -47,8 +49,11 @@
                             <td>@TimeZoneInfo.ConvertTimeFromUtc(note.DateCreated, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt")</td>
                             <td class="text-end">
                                 <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@note.NoteId" aria-label="Edit @note.NoteTitle">Edit <i class="bi bi-pencil-fill"></i></a>
-                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="@note.NoteId" data-note-title="@note.NoteTitle">Delete <i class="bi bi-trash"></i>
-                                </button>
+                                @if (note.UserId == currentUserId)
+                                {
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="@note.NoteId" data-note-title="@note.NoteTitle">Delete <i class="bi bi-trash"></i>
+                                    </button>
+                                }
                             </td>
                         </tr>
                     }

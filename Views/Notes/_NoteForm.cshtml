@@ -12,6 +12,8 @@
     </div>
 </div>
 
+@if (!Model.IsShared)
+{
 <div class="row mb-3 align-items-center">
     <label asp-for="NotebookId" class="col-1 col-form-label fs-5">Notebook:</label>
 
@@ -22,6 +24,7 @@
         <span asp-validation-for="NotebookId" class="text-danger"></span>
     </div>
 </div>
+}
 
 <div class="mb-3">
     <label asp-for="Content" class="form-label fs-5">Content:</label>

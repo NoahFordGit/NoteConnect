@@ -20,6 +20,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<INoteRepository, NoteRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<INotebookRepository, NotebookRepository>();
+builder.Services.AddScoped<ICollaboratorRepository, CollaboratorRepository>();
 builder.Services
     .AddAuthentication()
     .AddGoogle(options =>

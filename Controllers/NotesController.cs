@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Ganss.Xss;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -14,7 +15,7 @@ public class NotesController(INoteRepository notes, INotebookRepository notebook
     private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     // Mapped helpers for the ViewModel
-    private static NoteViewModel ToVM(Note note) => new()
+    private NoteViewModel ToVM(Note note) => new()
     {
         NoteId = note.NoteId,
         NoteTitle = note.NoteTitle,
@@ -22,7 +23,14 @@ public class NotesController(INoteRepository notes, INotebookRepository notebook
         DateGiven = note.DateCreated,
         UserId = note.UserId,
         NotebookId = note.NotebookId,
-        Notebook = note.Notebook  
+        Notebook = note.Notebook,
+        IsShared = note.UserId != CurrentUserId,
+        Collaborators = note.Collaborators.Select(c => new CollaboratorViewModel
+        {
+            UserName = c.User?.UserName ?? string.Empty,
+            FullName = $"{c.User?.FirstName} {c.User?.LastName}".Trim(),
+            IsCurrentUser = c.UserId == CurrentUserId
+        }).ToList()
     };
 
 
@@ -91,6 +99,8 @@ public class NotesController(INoteRepository notes, INotebookRepository notebook
         if (note is null)
             return NotFound();
         var vm = ToVM(note);
+        // The content may have been written by someone else, and the editor renders it as HTML.
+        vm.Content = new HtmlSanitizer().Sanitize(vm.Content);
         await SetNotebookOptionsAsync(vm);
         return View(vm);
     }
@@ -109,10 +119,13 @@ public class NotesController(INoteRepository notes, INotebookRepository notebook
         updated.NoteId = note.NoteId;
         updated.DateCreated = note.DateCreated;
 
-        await SetOwnerAndValidateAsync(updated);
+        var isOwner = note.UserId == CurrentUserId;
+        if (isOwner)
+            await SetOwnerAndValidateAsync(updated);
 
         if (!ModelState.IsValid)
         {
+            input.IsShared = !isOwner;
             input.NoteId = note.NoteId;
             input.DateGiven = note.DateCreated;
             await SetNotebookOptionsAsync(input);
@@ -151,7 +164,7 @@ public class NotesController(INoteRepository notes, INotebookRepository notebook
         note.UserId = CurrentUserId;
         ModelState.Remove(nameof(Note.UserId));
 
-        // A note can be unfiled, or stored in a notebook owned by this user.
+        // A note can be unfiled, or stored in a notebook this user owns or collaborates on.
         if (note.NotebookId is int notebookId &&
             (notebookId <= 0 || !await notebooks.ExistsAsync(notebookId, CurrentUserId)))
         {

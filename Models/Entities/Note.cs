@@ -20,4 +20,6 @@ public class Note
     public int? NotebookId { get; set; }
 
     public Notebook? Notebook { get; set; }
+
+    public ICollection<NoteCollaborator> Collaborators { get; set; } = new List<NoteCollaborator>();
 }
