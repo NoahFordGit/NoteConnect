@@ -10,7 +10,7 @@
             <strong>@Model.NotebookName</strong>
         </h1>
 
-        <p class="fs-5 text-muted">Created @Model.DateGiven.ToString("MMM d, yyyy HH:mm") UTC</p>
+        <p class="fs-5 text-muted">Created @TimeZoneInfo.ConvertTimeFromUtc(@Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt") (EST/EDT)</p>
     </div>
 
    <div class="row ms-4 fs-5">
@@ -35,7 +35,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Title</th>
-                        <th scope="col">Created (UTC)</th>
+                        <th scope="col">Created (EST/EDT)</th>
                         <th scope="col"></th>
                     </tr>
                 </thead>
@@ -44,7 +44,7 @@
                     {
                         <tr>
                             <td><a class="N-a1" asp-controller="Notes" asp-action="Details" asp-route-id="@note.NoteId">@note.NoteTitle</a></td>
-                            <td>@note.DateGiven.ToString("MMM d, yyyy HH:mm")</td>
+                            <td>@TimeZoneInfo.ConvertTimeFromUtc(@Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt")</td>
                             <td class="text-end">
                                 <a class="btn btn-secondary" asp-controller="Notes" asp-action="Edit" asp-route-id="@note.NoteId">Edit <i class="bi bi-pencil-fill"></i></a>
                                 <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="@note.NoteId" data-note-title="@note.NoteTitle">Delete <i class="bi bi-trash"></i></button>
