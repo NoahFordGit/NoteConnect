@@ -84,7 +84,7 @@ body {
 }
 
 .account-nav .account-icon:hover {
-    color: #87a8cc;
+    color: #6ad6b9;
     transform: translateY(-2px);
 }
 
@@ -126,14 +126,14 @@ body {
 
 /* Hovered Tab */
 .notebook-tabs .notebook-tab:hover {
-    background-color: #87a8cc;
+    background-color: #6ad6b9;
     transform: translateY(-3px);
     z-index: 5;
 }
 
 /* Active Tab */
 .notebook-tabs .notebook-tab.active {
-    background-color: #49B99B;
+    background-color: #42a58b;
     font-weight: bold;
     z-index: 10;
     height: 58px;
