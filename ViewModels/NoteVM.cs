@@ -29,6 +29,11 @@ namespace NoteConnect.ViewModels
         // May not need this
         public SelectList? NotebookOptions {get; set;}
 
+        // True when the signed-in user is a collaborator instead of the owner
+        public bool IsShared {get; set;}
+
+        public List<CollaboratorViewModel> Collaborators {get; set;} = new();
+
 
     } // End class
 } // End namespace

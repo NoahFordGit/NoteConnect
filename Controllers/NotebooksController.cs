@@ -14,14 +14,21 @@ public class NotebooksController(INotebookRepository notebooks) : Controller
 
 
     // Helper methods for ViewModel logic
-    private static NotebookViewModel ToVM(Notebook notebook) => new()
+    private NotebookViewModel ToVM(Notebook notebook) => new()
     {
         NotebookId = notebook.NotebookId,
         NotebookName = notebook.NotebookName,
         Description = notebook.Description,
         DateGiven = notebook.DateCreated,
         UserId = notebook.UserId,
-        Notes = notebook.Notes.Select(ToNoteVM).ToList()  
+        Notes = notebook.Notes.Select(ToNoteVM).ToList(),
+        IsShared = notebook.UserId != CurrentUserId,
+        Collaborators = notebook.Collaborators.Select(c => new CollaboratorViewModel
+        {
+            UserName = c.User?.UserName ?? string.Empty,
+            FullName = $"{c.User?.FirstName} {c.User?.LastName}".Trim(),
+            IsCurrentUser = c.UserId == CurrentUserId
+        }).ToList()
     };
 
     private static Notebook ToEntity(NotebookViewModel vm) => new()
@@ -33,14 +40,15 @@ public class NotebooksController(INotebookRepository notebooks) : Controller
         UserId = vm.UserId,
     };
 
-    private static NoteViewModel ToNoteVM(Note note) => new()
+    private NoteViewModel ToNoteVM(Note note) => new()
     {
         NoteId = note.NoteId,
         NoteTitle = note.NoteTitle,
         Content = note.Content,
         DateGiven = note.DateCreated,
         UserId = note.UserId,
-        NotebookId = note.NotebookId, 
+        NotebookId = note.NotebookId,
+        IsShared = note.UserId != CurrentUserId
     };
 
 

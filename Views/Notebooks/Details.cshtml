@@ -10,7 +10,12 @@
             <strong>@Model.NotebookName</strong>
         </h1>
 
-        <p class="fs-5 text-muted">Created @TimeZoneInfo.ConvertTimeFromUtc(Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt") (EST/EDT)</p>
+        <p class="fs-5 text-muted">Created @TimeZoneInfo.ConvertTimeFromUtc(Model.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt") (EST/EDT)
+            @if (Model.IsShared)
+            {
+                <span class="badge text-bg-secondary">Shared with you</span>
+            }
+        </p>
     </div>
 
    <div class="row ms-4 fs-5">
@@ -47,7 +52,10 @@
                             <td>@TimeZoneInfo.ConvertTimeFromUtc(note.DateGiven, TimeZoneInfo.FindSystemTimeZoneById("America/New_York")).ToString("MMM d, yyyy h:mm tt")</td>
                             <td class="text-end">
                                 <a class="btn btn-secondary" asp-controller="Notes" asp-action="Edit" asp-route-id="@note.NoteId">Edit <i class="bi bi-pencil-fill"></i></a>
-                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="@note.NoteId" data-note-title="@note.NoteTitle">Delete <i class="bi bi-trash"></i></button>
+                                @if (!note.IsShared)
+                                {
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="@note.NoteId" data-note-title="@note.NoteTitle">Delete <i class="bi bi-trash"></i></button>
+                                }
                             </td>
                         </tr>
                     }
@@ -59,17 +67,22 @@
         <a asp-action="Edit" asp-route-id="@Model.NotebookId" class="btn btn-primary">Edit Notebook <i class="bi bi-pencil-fill"></i>
         </a>
 
-        <button type="button"
-                class="btn btn-danger"
-                data-bs-toggle="modal"
-                data-bs-target="#deleteNotebookModal">
-            Delete Notebook <i class="bi bi-trash"></i>
-        </button>
+        @if (!Model.IsShared)
+        {
+            <button type="button"
+                    class="btn btn-danger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteNotebookModal">
+                Delete Notebook <i class="bi bi-trash"></i>
+            </button>
+        }
 
         <a asp-action="Index" class="btn btn-secondary">
             Back to Notebooks
         </a>
     </div>
+
+<partial name="_Collaborators" model="@(new CollaboratorsViewModel { ItemId = Model.NotebookId, ItemType = "Notebook", IsOwner = !Model.IsShared, Collaborators = Model.Collaborators })" />
 </div>
 
 @section Modals {

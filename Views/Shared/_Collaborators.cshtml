@@ -1,0 +1,53 @@
+@using NoteConnect.ViewModels
+@model CollaboratorsViewModel
+
+<div class="ms-4 me-4 mt-4 mb-4">
+    <h4>Collaborators</h4>
+
+    @if (TempData["CollaboratorMessage"] is string message)
+    {
+        <p class="text-success" role="status">@message</p>
+    }
+    @if (TempData["CollaboratorError"] is string error)
+    {
+        <p class="text-danger" role="alert">@error</p>
+    }
+
+    @if (!Model.Collaborators.Any())
+    {
+        <p class="text-muted">No collaborators yet.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3">
+            @foreach (var collaborator in Model.Collaborators)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>@collaborator.FullName <span class="text-muted">@collaborator.UserName</span></span>
+                    @if (Model.IsOwner || collaborator.IsCurrentUser)
+                    {
+                        <form asp-controller="Collaborators" asp-action="@($"RemoveFrom{Model.ItemType}")" asp-route-id="@Model.ItemId" method="post">
+                            @if (collaborator.IsCurrentUser)
+                            {
+                                <button type="submit" class="btn btn-sm btn-danger">Leave <i class="bi bi-person-dash"></i></button>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="userName" value="@collaborator.UserName" />
+                                <button type="submit" class="btn btn-sm btn-danger" aria-label="Remove @collaborator.UserName">Remove <i class="bi bi-person-dash"></i></button>
+                            }
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.IsOwner)
+    {
+        <form asp-controller="Collaborators" asp-action="@($"AddTo{Model.ItemType}")" asp-route-id="@Model.ItemId" method="post" class="d-flex gap-2">
+            <input name="login" class="form-control w-50" placeholder="Email or username" aria-label="Collaborator email or username" maxlength="256" required />
+            <button type="submit" class="btn btn-info">Add <i class="bi bi-person-plus-fill"></i></button>
+        </form>
+    }
+</div>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NoteConnect.Controllers;
 using NoteConnect.Models.Entities;
+using NoteConnect.ViewModels;
 
 namespace NoteConnect.Tests;
 
@@ -42,7 +43,7 @@ public class NotesControllerNotebookTests
         var result = await controller.Create(3);
 
         Assert.IsInstanceOfType(result, typeof(ViewResult));
-        var note = ((ViewResult)result).Model as Note;
+        var note = ((ViewResult)result).Model as NoteViewModel;
         Assert.IsNotNull(note);
         Assert.AreEqual(3, note.NotebookId);
     }
@@ -58,7 +59,7 @@ public class NotesControllerNotebookTests
         var result = await controller.Create(3);
 
         Assert.IsInstanceOfType(result, typeof(ViewResult));
-        var note = ((ViewResult)result).Model as Note;
+        var note = ((ViewResult)result).Model as NoteViewModel;
         Assert.IsNotNull(note);
         Assert.IsNull(note.NotebookId);
     }
@@ -71,7 +72,7 @@ public class NotesControllerNotebookTests
         notebooks.Notebooks.Add(new Notebook { NotebookId = 3, NotebookName = "School", UserId = UserId });
         var controller = CreateController(notes, notebooks);
 
-        var result = await controller.Create(new Note { NoteTitle = "Exam review", NotebookId = 3, UserId = "spoofed-user" });
+        var result = await controller.Create(new NoteViewModel { NoteTitle = "Exam review", NotebookId = 3, UserId = "spoofed-user" });
 
         Assert.IsInstanceOfType(result, typeof(RedirectToActionResult));
         Assert.AreEqual(1, notes.CreateCalls);
@@ -87,7 +88,7 @@ public class NotesControllerNotebookTests
         notebooks.Notebooks.Add(new Notebook { NotebookId = 3, NotebookName = "Private", UserId = "another-user" });
         var controller = CreateController(notes, notebooks);
 
-        var result = await controller.Create(new Note { NoteTitle = "Exam review", NotebookId = 3 });
+        var result = await controller.Create(new NoteViewModel { NoteTitle = "Exam review", NotebookId = 3 });
 
         Assert.IsInstanceOfType(result, typeof(ViewResult));
         Assert.IsFalse(controller.ModelState.IsValid);
@@ -101,7 +102,7 @@ public class NotesControllerNotebookTests
         var notebooks = new FakeNotebookRepository();
         var controller = CreateController(notes, notebooks);
 
-        var result = await controller.Create(new Note { NoteTitle = "Unfiled", NotebookId = null });
+        var result = await controller.Create(new NoteViewModel { NoteTitle = "Unfiled", NotebookId = null });
 
         Assert.IsInstanceOfType(result, typeof(RedirectToActionResult));
         Assert.AreEqual(1, notes.CreateCalls);
@@ -117,7 +118,7 @@ public class NotesControllerNotebookTests
         notebooks.Notebooks.Add(new Notebook { NotebookId = 7, NotebookName = "Private", UserId = "another-user" });
         var controller = CreateController(notes, notebooks);
 
-        var result = await controller.Edit(4, new Note { NoteTitle = "Existing", NotebookId = 7 });
+        var result = await controller.Edit(4, new NoteViewModel { NoteTitle = "Existing", NotebookId = 7 });
 
         Assert.IsInstanceOfType(result, typeof(ViewResult));
         Assert.IsFalse(controller.ModelState.IsValid);
